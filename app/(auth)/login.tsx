@@ -19,15 +19,33 @@ export default function LoginScreen() {
   };
 
   const handleFaceID = async () => {
-    const success = await loginWithBiometrics();
-    
-    if (success) {
-      router.replace("/(tabs)");
-    } else {
-      Alert.alert(
-        "Authentication Failed",
-        "Biometric authentication is not available or no account found. Please complete onboarding first."
-      );
+    try {
+      const hasHardware = await LocalAuthentication.hasHardwareAsync();
+      const isEnrolled = await LocalAuthentication.isEnrolledAsync();
+
+      if (!hasHardware || !isEnrolled) {
+        Alert.alert("Biometric Error", "Biometric authentication is not available or not set up on this device.");
+        return;
+      }
+
+      const result = await LocalAuthentication.authenticateAsync({
+        promptMessage: "Unlock with Face ID",
+        fallbackLabel: "Use Password",
+        disableDeviceFallback: false,
+      });
+
+      if (result.success) {
+        if (loginWithBiometrics()) {
+          router.replace("/(tabs)");
+        } else {
+          Alert.alert("Authentication Failed", "No user account exists. Please create an account first.");
+        }
+      } else {
+        console.log("Biometric authentication failed or was cancelled.");
+      }
+    } catch (error) {
+      console.error("Biometric authentication error:", error);
+      Alert.alert("Error", "An unexpected error occurred during biometric authentication.");
     }
   };
 

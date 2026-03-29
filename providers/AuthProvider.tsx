@@ -12,7 +12,7 @@ interface AuthState {
   setUserPassword: (password: string) => void;
   completeOnboarding: () => void;
   login: (password: string) => boolean;
-  loginWithBiometrics: () => void;
+  loginWithBiometrics: () => boolean;
   logout: () => void;
 }
 
@@ -66,35 +66,12 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
     SecureStore.setItemAsync("userPassword", newPassword);
   };
 
-  const loginWithBiometrics = async (): Promise<boolean> => {
-    try {
-      // Check if password is set (user has completed onboarding)
-      if (!password) {
-        return false;
-      }
-
-      const hasHardware = await LocalAuthentication.hasHardwareAsync();
-      const isEnrolled = await LocalAuthentication.isEnrolledAsync();
-
-      if (!hasHardware || !isEnrolled) {
-        return false;
-      }
-
-      const result = await LocalAuthentication.authenticateAsync({
-        promptMessage: "Unlock with Face ID",
-        fallbackLabel: "Use Password",
-        disableDeviceFallback: false,
-      });
-
-      if (result.success) {
-        setIsAuthenticated(true);
-        return true;
-      }
-      return false;
-    } catch (error) {
-      console.error("Biometric authentication error:", error);
+  const loginWithBiometrics = () => {
+    if (!password) {
       return false;
     }
+    setIsAuthenticated(true);
+    return true;
   };
 
   const completeOnboarding = () => {
