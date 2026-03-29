@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from "react-native";
+import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ChevronLeft, Eye, EyeOff, Copy } from "lucide-react-native";
@@ -15,8 +16,9 @@ export default function RecoveryPhraseScreen() {
     generateRecoveryPhrase();
   }, []);
 
-  const handleCopy = () => {
-    console.log("Copying recovery phrase");
+  const handleCopy = async () => {
+    await Clipboard.setStringAsync(recoveryPhrase.join(" "));
+    Alert.alert("Copied", "Recovery phrase copied to clipboard");
   };
 
   return (

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from "react-native";
+import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Copy, Star, Users, Coins, Lock, X } from "lucide-react-native";
@@ -11,8 +12,8 @@ export default function AccountScreen() {
   const [selectedLanguage, setSelectedLanguage] = useState("EN");
   const { logout } = useAuth();
 
-  const handleCopyAddress = () => {
-    console.log("Copying address");
+  const handleCopyAddress = async () => {
+    await Clipboard.setStringAsync("0xe6d5f78234324234234234234234234d221078");
     Alert.alert("Copied", "Account address copied to clipboard");
   };
 
