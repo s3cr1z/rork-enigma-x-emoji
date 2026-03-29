@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as SecureStore from "expo-secure-store";
 import createContextHook from "@nkzw/create-context-hook";
 
 interface AuthState {
@@ -32,7 +33,17 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
   const loadAuthState = async () => {
     try {
       const onboarding = await AsyncStorage.getItem("hasCompletedOnboarding");
-      const storedPassword = await AsyncStorage.getItem("userPassword");
+      let storedPassword = await SecureStore.getItemAsync("userPassword");
+
+      // Migration: If password is in AsyncStorage but not SecureStore, move it
+      if (!storedPassword) {
+        const legacyPassword = await AsyncStorage.getItem("userPassword");
+        if (legacyPassword) {
+          await SecureStore.setItemAsync("userPassword", legacyPassword);
+          await AsyncStorage.removeItem("userPassword");
+          storedPassword = legacyPassword;
+        }
+      }
       
       if (onboarding === "true") {
         setHasCompletedOnboarding(true);
@@ -51,7 +62,7 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
 
   const setUserPassword = (newPassword: string) => {
     setPassword(newPassword);
-    AsyncStorage.setItem("userPassword", newPassword);
+    SecureStore.setItemAsync("userPassword", newPassword);
   };
 
   const completeOnboarding = () => {
@@ -74,6 +85,7 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
     setRecoveryPhrase([]);
     setPassword("");
     await AsyncStorage.clear();
+    await SecureStore.deleteItemAsync("userPassword");
   };
 
   return {
