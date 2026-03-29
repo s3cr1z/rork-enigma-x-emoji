@@ -12,6 +12,7 @@ interface AuthState {
   setUserPassword: (password: string) => void;
   completeOnboarding: () => void;
   login: (password: string) => boolean;
+  loginWithBiometrics: () => boolean;
   logout: () => void;
 }
 
@@ -65,6 +66,14 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
     SecureStore.setItemAsync("userPassword", newPassword);
   };
 
+  const loginWithBiometrics = () => {
+    if (!password) {
+      return false;
+    }
+    setIsAuthenticated(true);
+    return true;
+  };
+
   const completeOnboarding = () => {
     setHasCompletedOnboarding(true);
     setIsAuthenticated(true);
@@ -97,6 +106,7 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
     setUserPassword,
     completeOnboarding,
     login,
+    loginWithBiometrics,
     logout,
   }), [isAuthenticated, hasCompletedOnboarding, recoveryPhrase, password]);
 
