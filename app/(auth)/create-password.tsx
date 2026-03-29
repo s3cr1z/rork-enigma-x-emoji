@@ -7,22 +7,33 @@ import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useAuth } from "@/providers/AuthProvider";
 
+export const validatePassword = (password: string, confirmPassword: string, onError: (title: string, message: string) => void, onSuccess: (password: string) => void) => {
+  if (password.length < 6) {
+    onError("Error", "Password must be at least 6 characters long");
+    return;
+  }
+  if (password !== confirmPassword) {
+    onError("Error", "Passwords do not match");
+    return;
+  }
+  onSuccess(password);
+};
+
 export default function CreatePasswordScreen() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const { setUserPassword } = useAuth();
 
   const handleCreateAccount = () => {
-    if (password.length < 6) {
-      Alert.alert("Error", "Password must be at least 6 characters long");
-      return;
-    }
-    if (password !== confirmPassword) {
-      Alert.alert("Error", "Passwords do not match");
-      return;
-    }
-    setUserPassword(password);
-    router.push("/(auth)/keyboard-setup");
+    validatePassword(
+      password,
+      confirmPassword,
+      (title, message) => Alert.alert(title, message),
+      (validPassword) => {
+        setUserPassword(validPassword);
+        router.push("/(auth)/keyboard-setup");
+      }
+    );
   };
 
   return (
