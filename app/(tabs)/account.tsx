@@ -1,5 +1,12 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Alert,
+} from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -7,34 +14,30 @@ import { Copy, Star, Users, Coins, Lock, X } from "lucide-react-native";
 import { StatusBar } from "expo-status-bar";
 import { router } from "expo-router";
 import { useAuth } from "@/providers/AuthProvider";
-
 export default function AccountScreen() {
   const [selectedLanguage, setSelectedLanguage] = useState("EN");
   const { logout } = useAuth();
-
   const handleCopyAddress = async () => {
     await Clipboard.setStringAsync("0xe6d5f78234324234234234234234234d221078");
     Alert.alert("Copied", "Account address copied to clipboard");
   };
-
   const handleLogout = () => {
     Alert.alert(
       "Logout",
       "Are you sure you want to logout and clear all data?",
       [
         { text: "Cancel", style: "cancel" },
-        { 
-          text: "Logout", 
+        {
+          text: "Logout",
           style: "destructive",
           onPress: () => {
             logout();
             router.replace("/(auth)/welcome");
-          }
-        }
-      ]
+          },
+        },
+      ],
     );
   };
-
   return (
     <>
       <StatusBar style="light" />
@@ -43,7 +46,10 @@ export default function AccountScreen() {
         style={styles.container}
       >
         <SafeAreaView style={styles.safeArea} edges={["top"]}>
-          <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+          <ScrollView
+            style={styles.scrollView}
+            contentContainerStyle={styles.scrollContent}
+          >
             <View style={styles.addressCard}>
               <View style={styles.addressHeader}>
                 <Text style={styles.addressTitle}>Account Address</Text>
@@ -55,7 +61,6 @@ export default function AccountScreen() {
                 </TouchableOpacity>
               </View>
             </View>
-
             <View style={styles.statsRow}>
               <View style={styles.statCard}>
                 <Text style={styles.statTitle}>Bonuses</Text>
@@ -70,7 +75,6 @@ export default function AccountScreen() {
                   <Text style={styles.statValue}>x1.0</Text>
                 </View>
               </View>
-
               <View style={styles.statCard}>
                 <Text style={styles.statTitle}>Tokens</Text>
                 <View style={styles.tokenRow}>
@@ -81,7 +85,6 @@ export default function AccountScreen() {
                 <Text style={styles.tokenReward}>0.002</Text>
               </View>
             </View>
-
             <View style={styles.planCard}>
               <Text style={styles.planTitle}>Active Plan</Text>
               <View style={styles.planBadge}>
@@ -92,7 +95,6 @@ export default function AccountScreen() {
               </TouchableOpacity>
               <Text style={styles.planReset}>Reset on N/A</Text>
             </View>
-
             <View style={styles.limitsCard}>
               <Text style={styles.limitsTitle}>Limits</Text>
               <View style={styles.limitRow}>
@@ -108,7 +110,6 @@ export default function AccountScreen() {
                 <Text style={styles.limitValue}>10</Text>
               </View>
             </View>
-
             <View style={styles.cipherCard}>
               <Text style={styles.cipherTitle}>Cipher Style</Text>
               <View style={styles.cipherRow}>
@@ -116,7 +117,6 @@ export default function AccountScreen() {
                 <Text style={styles.cipherEmojis}>✨🔥🎯⭐🌸</Text>
               </View>
             </View>
-
             <View style={styles.languageCard}>
               <Text style={styles.languageTitle}>Language</Text>
               <View style={styles.languageButtons}>
@@ -125,26 +125,32 @@ export default function AccountScreen() {
                     key={lang}
                     style={[
                       styles.languageButton,
-                      selectedLanguage === lang && styles.languageButtonActive
+                      selectedLanguage === lang && styles.languageButtonActive,
                     ]}
                     onPress={() => setSelectedLanguage(lang)}
                   >
-                    <Text style={[
-                      styles.languageButtonText,
-                      selectedLanguage === lang && styles.languageButtonTextActive
-                    ]}>{lang}</Text>
+                    <Text
+                      style={[
+                        styles.languageButtonText,
+                        selectedLanguage === lang &&
+                          styles.languageButtonTextActive,
+                      ]}
+                    >
+                      {lang}
+                    </Text>
                   </TouchableOpacity>
                 ))}
               </View>
             </View>
-
             <View style={styles.actionButtons}>
               <TouchableOpacity style={styles.lockButton}>
                 <Text style={styles.lockButtonText}>Lock Account</Text>
                 <Lock color="#FFD700" size={20} />
               </TouchableOpacity>
-
-              <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+              <TouchableOpacity
+                style={styles.logoutButton}
+                onPress={handleLogout}
+              >
                 <Text style={styles.logoutButtonText}>Logout and clear</Text>
                 <X color="#FF4444" size={20} />
               </TouchableOpacity>
@@ -155,7 +161,6 @@ export default function AccountScreen() {
     </>
   );
 }
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
