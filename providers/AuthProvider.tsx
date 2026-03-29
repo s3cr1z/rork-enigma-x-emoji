@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, { useMemo, createContext, useContext, useState, useEffect, ReactNode } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import createContextHook from "@nkzw/create-context-hook";
@@ -88,7 +88,7 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
     await SecureStore.deleteItemAsync("userPassword");
   };
 
-  return {
+  const value = useMemo(() => ({
     isAuthenticated,
     hasCompletedOnboarding,
     recoveryPhrase,
@@ -98,5 +98,7 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
     completeOnboarding,
     login,
     logout,
-  };
+  }), [isAuthenticated, hasCompletedOnboarding, recoveryPhrase, password]);
+
+  return value;
 });
