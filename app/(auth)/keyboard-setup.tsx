@@ -7,6 +7,10 @@ import { StatusBar } from "expo-status-bar";
 
 const { width } = Dimensions.get("window");
 
+const KEYBOARD_ROW_1 = ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"];
+const KEYBOARD_ROW_2 = ["A", "S", "D", "F", "G", "H", "J", "K", "L"];
+const KEYBOARD_ROW_3 = ["Z", "X", "C", "V", "B", "N", "M"];
+
 export default function KeyboardSetupScreen() {
   return (
     <>
@@ -23,14 +27,14 @@ export default function KeyboardSetupScreen() {
               <View style={styles.phone}>
                 <View style={styles.keyboard}>
                   <View style={styles.keyboardRow}>
-                    {['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'].map((key) => (
+                    {KEYBOARD_ROW_1.map((key) => (
                       <View key={key} style={styles.key}>
                         <Text style={styles.keyText}>{key}</Text>
                       </View>
                     ))}
                   </View>
                   <View style={styles.keyboardRow}>
-                    {['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'].map((key) => (
+                    {KEYBOARD_ROW_2.map((key) => (
                       <View key={key} style={styles.key}>
                         <Text style={styles.keyText}>{key}</Text>
                       </View>
@@ -40,7 +44,7 @@ export default function KeyboardSetupScreen() {
                     <View style={styles.key}>
                       <Text style={styles.keyText}>⇧</Text>
                     </View>
-                    {['Z', 'X', 'C', 'V', 'B', 'N', 'M'].map((key) => (
+                    {KEYBOARD_ROW_3.map((key) => (
                       <View key={key} style={styles.key}>
                         <Text style={styles.keyText}>{key}</Text>
                       </View>
@@ -81,7 +85,7 @@ export default function KeyboardSetupScreen() {
             </TouchableOpacity>
 
             <View style={styles.bottomKeyboard}>
-              {['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'].map((key) => (
+              {KEYBOARD_ROW_1.map((key) => (
                 <View key={key} style={styles.bottomKey}>
                   <Text style={styles.bottomKeyText}>{key}</Text>
                 </View>
