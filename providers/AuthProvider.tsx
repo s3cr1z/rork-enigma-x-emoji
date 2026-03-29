@@ -2,6 +2,10 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import createContextHook from "@nkzw/create-context-hook";
+import { Buffer } from "buffer";
+import * as Crypto from "expo-crypto";
+import { generateMnemonic } from "bip39";
+
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -14,11 +18,6 @@ interface AuthState {
   login: (password: string) => boolean;
   logout: () => void;
 }
-
-const RECOVERY_WORDS = [
-  "inside", "slim", "sausage", "fossil", "obscure", "cancel",
-  "romance", "lunar", "pass", "indoor", "ethics", "kidney"
-];
 
 export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -57,7 +56,7 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
   };
 
   const generateRecoveryPhrase = () => {
-    setRecoveryPhrase(RECOVERY_WORDS);
+    setRecoveryPhrase(generateMnemonic(128, (size) => Buffer.from(Crypto.getRandomBytes(size))).split(' '));
   };
 
   const setUserPassword = (newPassword: string) => {
