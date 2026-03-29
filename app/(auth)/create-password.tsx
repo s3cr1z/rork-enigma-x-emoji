@@ -6,18 +6,7 @@ import { ChevronLeft } from "lucide-react-native";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useAuth } from "@/providers/AuthProvider";
-
-export const validatePassword = (password: string, confirmPassword: string, onError: (title: string, message: string) => void, onSuccess: (password: string) => void) => {
-  if (password.length < 6) {
-    onError("Error", "Password must be at least 6 characters long");
-    return;
-  }
-  if (password !== confirmPassword) {
-    onError("Error", "Passwords do not match");
-    return;
-  }
-  onSuccess(password);
-};
+import { validatePassword } from "@/utils/validation";
 
 export default function CreatePasswordScreen() {
   const [password, setPassword] = useState("");

@@ -1,18 +1,5 @@
-import { describe, it, expect, beforeEach, jest, mock } from 'bun:test';
-
-// Extract the logic to test directly since bun cannot easily parse react-native module exports
-// which use Flow syntax (import typeof) out-of-the-box
-export const validatePassword = (password: string, confirmPassword: string, onError: (title: string, message: string) => void, onSuccess: (password: string) => void) => {
-  if (password.length < 6) {
-    onError("Error", "Password must be at least 6 characters long");
-    return;
-  }
-  if (password !== confirmPassword) {
-    onError("Error", "Passwords do not match");
-    return;
-  }
-  onSuccess(password);
-};
+import { describe, it, expect, beforeEach, jest } from 'bun:test';
+import { validatePassword } from '../../../utils/validation';
 
 describe('validatePassword', () => {
   let mockOnError;
@@ -23,18 +10,38 @@ describe('validatePassword', () => {
     mockOnSuccess = jest.fn();
   });
 
-  it('calls onError if password is less than 6 characters', () => {
-    validatePassword('12345', '12345', mockOnError, mockOnSuccess);
+  it('calls onError if password is empty', () => {
+    validatePassword('', '', mockOnError, mockOnSuccess);
 
     expect(mockOnError).toHaveBeenCalledWith(
       'Error',
-      'Password must be at least 6 characters long'
+      'Password cannot be empty'
+    );
+    expect(mockOnSuccess).not.toHaveBeenCalled();
+  });
+
+  it('calls onError if password is only whitespace', () => {
+    validatePassword('   ', '   ', mockOnError, mockOnSuccess);
+
+    expect(mockOnError).toHaveBeenCalledWith(
+      'Error',
+      'Password cannot be empty'
+    );
+    expect(mockOnSuccess).not.toHaveBeenCalled();
+  });
+
+  it('calls onError if password is less than 8 characters', () => {
+    validatePassword('1234567', '1234567', mockOnError, mockOnSuccess);
+
+    expect(mockOnError).toHaveBeenCalledWith(
+      'Error',
+      'Password must be at least 8 characters long'
     );
     expect(mockOnSuccess).not.toHaveBeenCalled();
   });
 
   it('calls onError if passwords do not match', () => {
-    validatePassword('123456', '1234567', mockOnError, mockOnSuccess);
+    validatePassword('12345678', '123456789', mockOnError, mockOnSuccess);
 
     expect(mockOnError).toHaveBeenCalledWith(
       'Error',
@@ -44,9 +51,9 @@ describe('validatePassword', () => {
   });
 
   it('calls onSuccess when passwords are valid and match', () => {
-    validatePassword('123456', '123456', mockOnError, mockOnSuccess);
+    validatePassword('12345678', '12345678', mockOnError, mockOnSuccess);
 
     expect(mockOnError).not.toHaveBeenCalled();
-    expect(mockOnSuccess).toHaveBeenCalledWith('123456');
+    expect(mockOnSuccess).toHaveBeenCalledWith('12345678');
   });
 });
