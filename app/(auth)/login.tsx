@@ -1,15 +1,16 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, TextInput } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Alert } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Lock, Scan } from "lucide-react-native";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useAuth } from "@/providers/AuthProvider";
+import * as LocalAuthentication from "expo-local-authentication";
 
 export default function LoginScreen() {
   const [password, setPassword] = useState("");
-  const { login } = useAuth();
+  const { login, loginWithBiometrics } = useAuth();
 
   const handleUnlock = () => {
     if (login(password)) {
@@ -17,9 +18,32 @@ export default function LoginScreen() {
     }
   };
 
-  const handleFaceID = () => {
-    console.log("Face ID authentication");
-    router.replace("/(tabs)");
+  const handleFaceID = async () => {
+    try {
+      const hasHardware = await LocalAuthentication.hasHardwareAsync();
+      const isEnrolled = await LocalAuthentication.isEnrolledAsync();
+
+      if (!hasHardware || !isEnrolled) {
+        Alert.alert("Biometric Error", "Biometric authentication is not available or not set up on this device.");
+        return;
+      }
+
+      const result = await LocalAuthentication.authenticateAsync({
+        promptMessage: "Unlock with Face ID",
+        fallbackLabel: "Use Password",
+        disableDeviceFallback: false,
+      });
+
+      if (result.success) {
+        loginWithBiometrics();
+        router.replace("/(tabs)");
+      } else {
+        console.log("Biometric authentication failed or was cancelled.");
+      }
+    } catch (error) {
+      console.error("Biometric authentication error:", error);
+      Alert.alert("Error", "An unexpected error occurred during biometric authentication.");
+    }
   };
 
   return (

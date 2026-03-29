@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import createContextHook from "@nkzw/create-context-hook";
@@ -12,6 +12,7 @@ interface AuthState {
   setUserPassword: (password: string) => void;
   completeOnboarding: () => void;
   login: (password: string) => boolean;
+  loginWithBiometrics: () => void;
   logout: () => void;
 }
 
@@ -65,6 +66,10 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
     SecureStore.setItemAsync("userPassword", newPassword);
   };
 
+  const loginWithBiometrics = () => {
+    setIsAuthenticated(true);
+  };
+
   const completeOnboarding = () => {
     setHasCompletedOnboarding(true);
     setIsAuthenticated(true);
@@ -97,6 +102,7 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
     setUserPassword,
     completeOnboarding,
     login,
+    loginWithBiometrics,
     logout,
   };
 });
