@@ -62,7 +62,7 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
 
   const setUserPassword = (newPassword: string) => {
     setPassword(newPassword);
-    SecureStore.setItemAsync("userPassword", newPassword);
+    AsyncStorage.setItem("userPassword", newPassword);
   };
 
   const completeOnboarding = () => {
