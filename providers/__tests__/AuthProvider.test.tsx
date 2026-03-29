@@ -40,7 +40,7 @@ describe('AuthProvider', () => {
   });
 
   describe('setUserPassword', () => {
-    it('updates password state and saves to AsyncStorage', async () => {
+    it('updates password state and saves to SecureStore and AsyncStorage', async () => {
       const { getByTestId } = render(
         <AuthProvider>
           <RNTestComponent />
@@ -58,7 +58,8 @@ describe('AuthProvider', () => {
       // Assert: The React state is updated
       expect(getByTestId('password-value').props.children).toBe('newPass');
 
-      // Assert: AsyncStorage.setItem is called with correct arguments
+      // Assert: password is persisted in both storage backends
+      expect(SecureStore.setItemAsync).toHaveBeenCalledWith('userPassword', 'newPass');
       expect(AsyncStorage.setItem).toHaveBeenCalledWith('userPassword', 'newPass');
     });
   });
