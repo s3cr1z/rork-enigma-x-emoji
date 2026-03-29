@@ -148,27 +148,28 @@ export function useRorkAgent<T extends Record<string, Tool<z.ZodType>>>(
     tools: T;
   }
 ) {
+  const memoizedTools = useMemo(() => {
+    const toolsEntries = Object.entries(options.tools).map(
+      ([name, tool]) => [
+        name,
+        {
+          description: tool.description,
+          jsonSchema: z.toJSONSchema(tool.zodSchema),
+        },
+      ]
+    );
+    return Object.fromEntries(toolsEntries);
+  }, [options.tools]);
+
   const { addToolResult, ...rest } = useChat({
     ...options,
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
     transport: new DefaultChatTransport({
       fetch: expoFetch as unknown as typeof globalThis.fetch,
       api: AGENT_URL,
-      body: () => {
-        const toolsEntries = Object.entries(options.tools).map(
-          ([name, tool]) => [
-            name,
-            {
-              description: tool.description,
-              jsonSchema: z.toJSONSchema(tool.zodSchema),
-            },
-          ]
-        );
-
-        return {
-          tools: Object.fromEntries(toolsEntries),
-        };
-      },
+      body: () => ({
+        tools: memoizedTools,
+      }),
     }),
     onToolCall: async ({ toolCall }) => {
       const tool = options.tools[toolCall.toolName];
