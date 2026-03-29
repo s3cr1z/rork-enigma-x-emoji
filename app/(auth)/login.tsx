@@ -1,5 +1,12 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Alert } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  TextInput,
+  Alert,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Lock, Scan } from "lucide-react-native";
@@ -76,14 +83,14 @@ export default function LoginScreen() {
               autoCapitalize="none"
             />
 
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.unlockButton}
               onPress={handleUnlock}
             >
               <Text style={styles.unlockButtonText}>Unlock Data</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.faceIdButton}
               onPress={handleFaceID}
             >
