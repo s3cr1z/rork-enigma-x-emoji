@@ -8,13 +8,15 @@ import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useAuth } from "@/providers/AuthProvider";
 
+const BLURRED_WORDS = Array.from({ length: 12 });
+
 export default function RecoveryPhraseScreen() {
   const [revealed, setRevealed] = useState(false);
   const { generateRecoveryPhrase, recoveryPhrase } = useAuth();
 
   useEffect(() => {
     generateRecoveryPhrase();
-  }, []);
+  }, [generateRecoveryPhrase]);
 
   const handleCopy = async () => {
     await Clipboard.setStringAsync(recoveryPhrase.join(" "));
@@ -61,7 +63,7 @@ export default function RecoveryPhraseScreen() {
                   </View>
                 ) : (
                   <View style={styles.blurredContainer}>
-                    {[...Array(12)].map((_, index) => (
+                    {BLURRED_WORDS.map((_, index) => (
                       <View key={index} style={styles.blurredWord} />
                     ))}
                   </View>
@@ -98,7 +100,7 @@ export default function RecoveryPhraseScreen() {
                 onPress={() => router.push("/(auth)/confirm-phrase")}
                 disabled={!revealed}
               >
-                <Text style={styles.continueButtonText}>I've written it down</Text>
+                <Text style={styles.continueButtonText}>I&#39;ve written it down</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>
