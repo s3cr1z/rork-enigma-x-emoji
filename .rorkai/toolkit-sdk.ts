@@ -191,24 +191,22 @@ export function useRorkAgent<T extends Record<string, Tool<z.ZodType>>>(
 
   const messages = useMemo(() => {
     return rest.messages.map((m) => {
-      const parts = m.parts
-        .map((p) => {
-          if (p.type === "text") return p;
-          if (p.type.startsWith("tool")) {
-            const toolPart = p as ToolUIPart;
-            const toolName = toolPart.type.replace(/^tool-/, "");
+      const parts = m.parts.reduce<Exclude<typeof m.parts[0], undefined>[]>((acc, p) => {
+        if (p.type === "text") {
+          acc.push(p);
+        } else if (p.type.startsWith("tool")) {
+          const toolPart = p as ToolUIPart;
+          const toolName = toolPart.type.replace(/^tool-/, "");
 
-            return {
-              ...(p as ToolUIPart),
-              type: "tool",
-              toolName,
-            } satisfies Omit<ToolUIPart, "type"> & {
-              type: "tool";
-              toolName: string;
-            };
-          }
-        })
-        .filter((p) => p !== undefined);
+          acc.push({
+            ...toolPart,
+            type: "tool",
+            toolName,
+          } as any);
+        }
+
+        return acc;
+      }, []);
 
       return { ...m, parts };
     });
