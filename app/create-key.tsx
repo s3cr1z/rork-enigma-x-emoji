@@ -13,6 +13,8 @@ export default function CreateKeyScreen() {
   const [word3, setWord3] = useState("");
   const [contactName, setContactName] = useState("");
 
+  const isValid = step === 1 ? (word1 && word2 && word3) : contactName;
+
   const handleNext = () => {
     if (step === 1 && word1 && word2 && word3) {
       setStep(2);
@@ -34,7 +36,11 @@ export default function CreateKeyScreen() {
             behavior={Platform.OS === "ios" ? "padding" : "height"}
           >
             <View style={styles.header}>
-              <TouchableOpacity onPress={() => router.back()}>
+              <TouchableOpacity
+                onPress={() => router.back()}
+                accessibilityRole="button"
+                accessibilityLabel="Go back"
+              >
                 <ChevronLeft color="#FFFFFF" size={28} />
               </TouchableOpacity>
               <View style={styles.progressDots}>
@@ -105,17 +111,18 @@ export default function CreateKeyScreen() {
                   <View style={styles.hintBox}>
                     <Text style={styles.hintTitle}>Hint:</Text>
                     <Text style={styles.hintText}>
-                      if you're creating this key to use with your friend, write here a name of the friend. 
-                      If you're creating a key for a group - write a name of the group.
-                      This name will be used to show in your contact list and it's only for your own eyes 😉
+                      if you&apos;re creating this key to use with your friend, write here a name of the friend.
+                      If you&apos;re creating a key for a group - write a name of the group.
+                      This name will be used to show in your contact list and it&apos;s only for your own eyes 😉
                     </Text>
                   </View>
                 </View>
               )}
 
               <TouchableOpacity 
-                style={styles.nextButton}
+                style={[styles.nextButton, !isValid && styles.disabledButton]}
                 onPress={handleNext}
+                disabled={!isValid}
               >
                 <Text style={styles.nextButtonText}>
                   {step === 1 ? "Next" : "Add Contact"}
@@ -246,6 +253,9 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     alignItems: "center",
     marginTop: 20,
+  },
+  disabledButton: {
+    opacity: 0.5,
   },
   nextButtonText: {
     color: "#2C5F7C",
