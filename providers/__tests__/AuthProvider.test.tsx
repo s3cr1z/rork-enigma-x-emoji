@@ -152,4 +152,41 @@ describe('AuthProvider', () => {
       expect(AsyncStorage.setItem).toHaveBeenCalledWith('userPassword', 'newPass');
     });
   });
+
+  describe('logout', () => {
+    it('resets all state and clears storage on logout', async () => {
+      // Setup initial state through renderHook
+      const { result } = renderHook(() => useAuth(), {
+        wrapper: ({ children }) => <AuthProvider>{children}</AuthProvider>,
+      });
+
+      // Manually set state
+      await act(async () => {
+        result.current.setUserPassword('test-password');
+        result.current.completeOnboarding();
+        result.current.generateRecoveryPhrase();
+        result.current.login('test-password');
+      });
+
+      // Wait for the states to reflect
+      expect(result.current.password).toBe('test-password');
+      expect(result.current.hasCompletedOnboarding).toBe(true);
+      expect(result.current.isAuthenticated).toBe(true);
+      expect(result.current.recoveryPhrase).toHaveLength(12);
+
+      // Call logout
+      await act(async () => {
+        await result.current.logout();
+      });
+
+      // Assertions for state reset
+      expect(result.current.isAuthenticated).toBe(false);
+      expect(result.current.hasCompletedOnboarding).toBe(false);
+      expect(result.current.recoveryPhrase).toEqual([]);
+      expect(result.current.password).toBe('');
+
+      // Assertions for AsyncStorage
+      expect(AsyncStorage.clear).toHaveBeenCalledTimes(1);
+    });
+  });
 });
