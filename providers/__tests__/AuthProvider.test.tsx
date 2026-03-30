@@ -1,22 +1,38 @@
 import React from 'react';
-import { renderHook, act } from '@testing-library/react-native';
+import { renderHook, act, render, fireEvent } from '@testing-library/react-native';
 import { AuthProvider, useAuth } from '../AuthProvider';
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Text, Button, View } from 'react-native';
 
 // Mock dependencies
 jest.mock('expo-secure-store', () => ({
-  getItemAsync: jest.fn(),
-  setItemAsync: jest.fn(),
-  deleteItemAsync: jest.fn(),
+  getItemAsync: jest.fn().mockResolvedValue(null),
+  setItemAsync: jest.fn().mockResolvedValue(null),
+  deleteItemAsync: jest.fn().mockResolvedValue(null),
 }));
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
-  getItem: jest.fn(),
-  setItem: jest.fn(),
-  removeItem: jest.fn(),
-  clear: jest.fn(),
+  getItem: jest.fn().mockResolvedValue(null),
+  setItem: jest.fn().mockResolvedValue(null),
+  removeItem: jest.fn().mockResolvedValue(null),
+  clear: jest.fn().mockResolvedValue(null),
 }));
+
+const RNTestComponent = () => {
+  const { password, setUserPassword } = useAuth();
+
+  return (
+    <View>
+      <Text testID="password-value">{password}</Text>
+      <Button
+        testID="set-password-btn"
+        title="Set Password"
+        onPress={() => setUserPassword('newPass')}
+      />
+    </View>
+  );
+};
 
 describe('AuthProvider', () => {
   beforeEach(() => {
@@ -109,6 +125,31 @@ describe('AuthProvider', () => {
 
       expect(loginResult).toBe(true);
       expect(result.current.isAuthenticated).toBe(true);
+    });
+  });
+
+  describe('setUserPassword', () => {
+    it('updates password state and saves to SecureStore and AsyncStorage', async () => {
+      const { getByTestId } = render(
+        <AuthProvider>
+          <RNTestComponent />
+        </AuthProvider>
+      );
+
+      // Verify initial state is empty
+      expect(getByTestId('password-value').props.children).toBe('');
+
+      // Act: Press the button to set password
+      await act(async () => {
+        fireEvent.press(getByTestId('set-password-btn'));
+      });
+
+      // Assert: The React state is updated
+      expect(getByTestId('password-value').props.children).toBe('newPass');
+
+      // Assert: password is persisted in both storage backends
+      expect(SecureStore.setItemAsync).toHaveBeenCalledWith('userPassword', 'newPass');
+      expect(AsyncStorage.setItem).toHaveBeenCalledWith('userPassword', 'newPass');
     });
   });
 });
