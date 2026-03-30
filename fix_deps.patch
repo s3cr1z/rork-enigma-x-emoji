@@ -1,0 +1,11 @@
+--- app/(auth)/recovery-phrase.tsx
++++ app/(auth)/recovery-phrase.tsx
+@@ -16,7 +16,7 @@
+
+   useEffect(() => {
+     generateRecoveryPhrase();
+-  }, []);
++  }, [generateRecoveryPhrase]);
+
+   const handleCopy = async () => {
+     await Clipboard.setStringAsync(recoveryPhrase.join(" "));
